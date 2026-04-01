@@ -3,28 +3,34 @@ package br.edu.satc.todolistcompose
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.mutableStateListOf
-import br.edu.satc.todolistcompose.data.TaskData
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import br.edu.satc.todolistcompose.data.AppDatabase
+import br.edu.satc.todolistcompose.data.TaskRepository
 import br.edu.satc.todolistcompose.ui.screens.HomeScreen
 import br.edu.satc.todolistcompose.ui.theme.ToDoListComposeTheme
+import br.edu.satc.todolistcompose.viewmodel.TaskViewModel
+import br.edu.satc.todolistcompose.viewmodel.TaskViewModelFactory
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContent {
             ToDoListComposeTheme {
-                HomeScreen()
+
+                val context = LocalContext.current
+
+                val dao = AppDatabase.getDatabase(context).taskDao()
+                val repository = TaskRepository(dao)
+
+                val viewModel: TaskViewModel = viewModel(
+                    factory = TaskViewModelFactory(repository)
+                )
+
+                HomeScreen(viewModel)
             }
         }
     }
 }
-
-var mockTaskData = mutableStateListOf(
-    TaskData(1, "Comprar pão", "Comprar pão na padaria", false),
-    TaskData(2, "Estudar Kotlin", "Estudar Kotlin para o curso de Android", true),
-    TaskData(3, "Ler um livro", "Ler o livro 'Clean Code'", false),
-    TaskData(4, "Fazer exercícios", "Fazer exercícios físicos por 30 minutos", true),
-    TaskData(5, "Assistir série", "Assistir a série 'Stranger Things'", false),
-    TaskData(6, "Cozinhar", "Cozinhar o jantar para a família", false)
-)
